@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تاقیکردنەوەی یاساکانی نیوتن</title>
+    <style>
+        @font-face {
+            font-family: 'Speda';
+            src: local('Speda Bold'), local('Speda');
+            font-weight: bold;
+        }
+
+        body {
+            font-family: 'Speda', 'Tahoma', sans-serif;
+            font-weight: bold;
+            font-size: 9pt; /* قەبارەی 9 وەک داواکرابوو */
+            background-color: #f4f4f9;
+            padding: 10px;
+            margin: 0;
+            color: #222;
+        }
+
+        .quiz-container {
+            max-width: 650px;
+            margin: 10px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 14pt;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        .question-text {
+            display: block;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .option-btn {
+            font-family: 'Speda', sans-serif;
+            font-weight: bold;
+            font-size: 9pt;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.2s;
+            text-align: center;
+            direction: ltr; /* بۆ ئەوەی ژمارە و یەکە تێکەڵ نەبن */
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #eef;
+            border-color: #3498db;
+        }
+
+        .correct {
+            background-color: #2ecc71 !important;
+            color: white !important;
+            border-color: #27ae60 !important;
+        }
+
+        .wrong {
+            background-color: #e74c3c !important;
+            color: white !important;
+            border-color: #c0392b !important;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-size: 8.5pt;
+            min-height: 15px;
+        }
+
+        .solution-btn {
+            margin-top: 10px;
+            padding: 4px 12px;
+            background-color: #5d6d7e;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Speda', sans-serif;
+            font-size: 8.5pt;
+        }
+
+        .solution-text {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fffde7;
+            border-right: 3px solid #fbc02d;
+            font-size: 9pt;
+            line-height: 1.8;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-score {
+            font-size: 18pt;
+            margin: 10px 0;
+        }
+
+        .finish-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Speda', sans-serif;
+            font-size: 11pt;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .options-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>تاقیکردنەوەی فیزیا (یاساکانی نیوتن)</h1>
+    <div id="quiz-content"></div>
+    
+    <button class="finish-btn" onclick="showTotalResult()">کۆتاییهێنان و نیشاندانی نمرە</button>
+
+    <div id="result-area" class="result-container">
+        <div>ئەنجامی تاقیکردنەوەکەت:</div>
+        <div class="result-score" id="score-text">0 / 20</div>
+        <div id="percentage-text">ڕێژە: 0%</div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "١. تەنیێک بارستاییەکەی 5kg و تاودانەکەی 4m/s² بێت، بڕی ئەو هێزەی کاریکردووەتە سەر چەندە؟", options: ["10N", "20N", "1N", "9N"], correct: 1, sol: "١. یاسای دووەم بەکاردێ: F=m×a<br>٢. جێگیرکردن: F=5kg×4m/s²<br>٣. ئەنجام: F=20N" },
+        { q: "٢. هێزێکی 50N کاردەکاتە سەر تەنیێک و تاودانی 2m/s² پێدەبەخشێت. بارستایی تەنیەکە چەندە؟", options: ["25kg", "100kg", "10kg", "5kg"], correct: 0, sol: "١. یاسا: m=F/a<br>٢. جێگیرکردن: m=50N/2m/s²<br>٣. ئەنجام: m=25kg" },
+        { q: "٣. تەنیێک بارستاییەکەی 10kg لەسەر زەوی کێشی چەندە؟ (g=9.8)", options: ["10N", "98N", "9.8N", "100N"], correct: 1, sol: "١. یاسا: W=m×g<br>٢. جێگیرکردن: W=10kg×9.8<br>٣. ئەنجام: W=98N" },
+        { q: "٤. ئەگەر هێزی کاردانەوەی زەوی بۆ سەر سندوقێک 490N بێت، بارستایی سندوقەکە چەندە؟", options: ["50kg", "49kg", "5kg", "100kg"], correct: 0, sol: "١. یاسا: m=W/g<br>٢. جێگیرکردن: m=490N/9.8<br>٣. ئەنجام: m=50kg" },
+        { q: "٥. ئۆتۆمبێلێکی 1200kg خێراییەکەی لە 10m/s دەبێتە 30m/s لە ماوەی 5s دا. تێکڕای هێز چەندە؟", options: ["2400N", "4800N", "7200N", "6000N"], correct: 1, sol: "١. دۆزینەوەی تاودان: a=(30-10)/5=4m/s²<br>٢. دۆزینەوەی هێز: F=1200kg×4m/s²<br>٣. ئەنجام: F=4800N" },
+        { q: "٦. دوو تەن بارستایی هەر یەکێکیان 100kg و دووری نێوانیان 1m بێت، هێزی ڕاکێشان چەندە؟", options: ["6.67x10^-11N", "6.67x10^-9N", "6.67x10^-7N", "0N"], correct: 2, sol: "١. یاسا: F=G(m1×m2)/r²<br>٢. جێگیرکردن: F=6.67x10^-11(100×100)/1²<br>٣. ئەنجام: F=6.67x10^-7N" },
+        { q: "٧. تەنیێک لەسەر مانگ کێشەکەی 160Nـە. ئەگەر کێشکردنی مانگ 1.6 بێت، بارستایی تەنەکە چەندە؟", options: ["16kg", "100kg", "160kg", "10kg"], correct: 1, sol: "١. یاسا: m=W/g<br>٢. جێگیرکردن: m=160N/1.6<br>٣. ئەنجام: m=100kg" },
+        { q: "٨. سندوقێک بە بارستایی 20kg لەسەر زەوییە، هێزی ئاسایی (Fn) چەندە؟", options: ["196N", "20N", "200N", "100N"], correct: 0, sol: "١. یاسا: Fn=W=m×g<br>٢. جێگیرکردن: Fn=20kg×9.8<br>٣. ئەنجام: Fn=196N" },
+        { q: "٩. دوو هێزی پێچەوانە 30N بۆ ڕاست و 10N بۆ چەپ کاردەکەنە سەر تەنیێکی 5kg. تاودان چەندە؟", options: ["8m/s²", "4m/s²", "2m/s²", "6m/s²"], correct: 1, sol: "١. هێزی پەستێنراو: Fnet=30-10=20N<br>٢. یاسا: a=Fnet/m<br>٣. جێگیرکردن: a=20N/5kg=4m/s²" },
+        { q: "١٠. ئەگەر بارستایی تەنیێک دوو هێندە بکرێت و هەمان هێز کاری تێبکرێت، تاودان چی لێدێت؟", options: ["دوو هێندە", "چوار هێندە", "دەبێتە نیوە", "ناگۆڕێت"], correct: 2, sol: "١. یاسا: a=F/m<br>٢. بارستایی (m) لە ژێرەوەیە (پێچەوانە)<br>٣. بارستایی دوو هێندە بێت، تاودان دەبێتە نیوە." },
+        { q: "١١. موشەکێک هێزی پاڵنەری 50,000Nـە و بارستاییەکەی 2000kgـە. تاودانەکەی چەندە؟", options: ["25m/s²", "10m/s²", "100m/s²", "50m/s²"], correct: 0, sol: "١. یاسا: a=F/m<br>٢. جێگیرکردن: a=50000/2000<br>٣. ئەنجام: a=25m/s²" },
+        { q: "١٢. کچێک بە هێزی 40N دیوارێک پاڵ دەنێت، دیوارەکە بە چ هێزێک کچەکە پاڵ دەنێتەوە؟", options: ["0N", "20N", "40N", "80N"], correct: 2, sol: "١. یاسای سێیەمی نیوتن بەکاردێ<br>٢. کار و کاردانەوە یەکسانن لە بڕدا<br>٣. ئەنجام: 40N" },
+        { q: "١٣. تەنیێک بە خێرایی جێگیر دەڕوات. ئەگەر بارستاییەکەی 100kg بێت، کۆی هێزەکان چەندە؟", options: ["980N", "100N", "0N", "10N"], correct: 2, sol: "١. یاسای یەکەمی نیوتن<br>٢. خێرایی جێگیر واتە تاودان (a=0)<br>٣. بۆیە کۆی هێزەکان (Fnet) دەبێتە 0N" },
+        { q: "١٤. هێزێکی 15N تاودانی 3 دەداتە m1 و 6 دەداتە m2. ئەگەر ببەسترێنەوە تاودان چەند دەبێت؟", options: ["2m/s²", "4.5m/s²", "9m/s²", "1m/s²"], correct: 0, sol: "١. دۆزینەوەی m1=15/3=5kg و m2=15/6=2.5kg<br>٢. بارستایی گشتی=5+2.5=7.5kg<br>٣. تاودانی نوێ: a=15/7.5=2m/s²" },
+        { q: "١٥. بارستایی کەسێک لەسەر زەوی 70kg بێت، لەسەر مانگ بارستاییەکەی چەند دەبێت؟", options: ["11.6kg", "70kg", "700kg", "0kg"], correct: 1, sol: "١. بارستایی بڕێکی جێگیرە<br>٢. بە گۆڕینی شوێن ناگۆڕێت<br>٣. ئەنجام: 70kg" },
+        { q: "١٦. سندوقێک بە هێزی 100N ڕادەکێشرێت و لێکخشاندن 20Nـە. ئەگەر m=10kg بێت، تاودان چەندە؟", options: ["12m/s²", "10m/s²", "8m/s²", "2m/s²"], correct: 2, sol: "١. هێزی کاریگەر: Fnet=100-20=80N<br>٢. یاسا: a=Fnet/m<br>٣. جێگیرکردن: a=80N/10kg=8m/s²" },
+        { q: "١٧. ئەگەر دووری نێوان دوو تەن سێ هێندە بکرێت، هێزی ڕاکێشانی نێوانیان چی بەسەر دێت؟", options: ["سێ هێندە", "دەبێتە 1/3", "نۆ هێندە", "دەبێتە 1/9"], correct: 3, sol: "١. یاسای ڕاکێشان پێچەوانەیە لەگەڵ دووجای دووری<br>٢. دووری (r) بوو بە 3<br>٣. هێز دەبێتە 1/(3)² واتە 1/9" },
+        { q: "١٨. فڕۆکەیەکی 5000kg بە تاودانی 5m/s² بەرز دەبێتەوە. کۆی هێزی سەرەوە چەندە؟", options: ["25,000N", "49,000N", "74,000N", "5000N"], correct: 2, sol: "١. یاسا: F_up = m(a + g)<br>٢. جێگیرکردن: F=5000(5 + 9.8)<br>٣. ئەنجام: 5000×14.8 = 74,000N" },
+        { q: "١٩. چەکێک فیشەکێک بە هێزی 500N دەتەقێنێت، ئەگەر بارستایی چەکە 5kg بێت، تاودانی چەکە چەندە؟", options: ["100m/s²", "2500m/s²", "10m/s²", "50m/s²"], correct: 0, sol: "١. بەپێی یاسای سێیەم، هێزی سەر چەکەکە 500Nـە<br>٢. یاسا: a=F/m<br>٣. جێگیرکردن: a=500N/5kg=100m/s²" },
+        { q: "٢٠. قورساییەکی 2kg بە پەتێکەوە بە خێرایی جێگیر بەرز دەکرێتەوە. گرژی پەتەکە چەندە؟", options: ["0N", "19.6N", "39.2N", "2N"], correct: 1, sol: "١. لە خێرایی جێگیردا (a=0)<br>٢. هێزی گرژی (FT) یەکسانە بە کێش (W)<br>٣. جێگیرکردن: FT=2kg×9.8=19.6N" }
+    ];
+
+    let userScore = 0;
+    const totalQuestions = quizData.length;
+    const answered = new Array(totalQuestions).fill(false);
+
+    const quizContent = document.getElementById('quiz-content');
+
+    quizData.forEach((data, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question-block';
+
+        const qTitle = document.createElement('span');
+        qTitle.className = 'question-text';
+        qTitle.innerHTML = `<strong>پ ${index + 1}:</strong> ` + data.q;
+        questionDiv.appendChild(qTitle);
+
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options-container';
+
+        data.options.forEach((opt, optIndex) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(btn, optIndex, data.correct, index);
+            optionsDiv.appendChild(btn);
+        });
+
+        questionDiv.appendChild(optionsDiv);
+
+        const feedback = document.createElement('div');
+        feedback.id = `feedback-${index}`;
+        feedback.className = 'feedback';
+        questionDiv.appendChild(feedback);
+
+        const solBtn = document.createElement('button');
+        solBtn.className = 'solution-btn';
+        solBtn.innerText = 'نیشاندانی هەنگاوەکانی شیکار';
+        solBtn.onclick = () => toggleSolution(index);
+        questionDiv.appendChild(solBtn);
+
+        const solText = document.createElement('div');
+        solText.id = `sol-${index}`;
+        solText.className = 'solution-text';
+        solText.innerHTML = data.sol;
+        questionDiv.appendChild(solText);
+
+        quizContent.appendChild(questionDiv);
+    });
+
+    function checkAnswer(btn, selected, correct, qIndex) {
+        if (answered[qIndex]) return;
+        
+        const feedback = document.getElementById(`feedback-${qIndex}`);
+        const buttons = btn.parentElement.querySelectorAll('.option-btn');
+        
+        buttons.forEach(b => b.disabled = true);
+        answered[qIndex] = true;
+
+        if (selected === correct) {
+            btn.classList.add('correct');
+            feedback.innerHTML = "<span style='color: #27ae60;'>وەڵامەکەت ڕاستە! ✅</span>";
+            userScore++;
+        } else {
+            btn.classList.add('wrong');
+            buttons[correct].classList.add('correct');
+            feedback.innerHTML = "<span style='color: #c0392b;'>وەڵامەکەت هەڵەیە! ❌</span>";
+        }
+    }
+
+    function toggleSolution(index) {
+        const sol = document.getElementById(`sol-${index}`);
+        sol.style.display = (sol.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function showTotalResult() {
+        const resultArea = document.getElementById('result-area');
+        const scoreText = document.getElementById('score-text');
+        const percentageText = document.getElementById('percentage-text');
+        
+        scoreText.innerText = `${userScore} / ${totalQuestions}`;
+        const percentage = (userScore / totalQuestions) * 100;
+        percentageText.innerText = `ڕێژەی نمرەکەت: ${percentage}%`;
+        
+        resultArea.style.display = 'block';
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
+
